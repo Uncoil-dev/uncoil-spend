@@ -1,0 +1,13 @@
+{
+  "name": "uncoil-spend",
+  "version": "0.1.0",
+  "description": "See where your Claude Code and Codex money went, and why a session cost so much. Reads local logs. Nothing leaves your machine.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "uncoil-spend": "bin/uncoil-spend.mjs" },
+  "files": ["bin", "src", "LICENSE"],
+  "engines": { "node": ">=20" },
+  "keywords": ["claude-code", "codex", "cost", "tokens", "usage", "cli"],
+  "repository": { "type": "git", "url": "git+https://github.com/Uncoil-dev/uncoil-spend.git" },
+  "scripts": { "test": "node --test test/*.test.mjs" }
+}
