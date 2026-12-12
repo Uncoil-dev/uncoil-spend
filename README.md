@@ -3,7 +3,7 @@
 See where your Claude Code and Codex money went, and why one session cost so much.
 
 ```bash
-npx uncoil-spend
+npx github:Uncoil-dev/uncoil-spend
 ```
 
 It reads the session logs already on your machine (`~/.claude/projects`, `~/.codex/sessions`). Nothing is uploaded, there is no account, and it has no dependencies.
