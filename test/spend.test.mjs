@@ -7,6 +7,7 @@ import { autopsy, groupBy } from "../src/analyze.mjs";
 import { main, parseArgs } from "../src/cli.mjs";
 import { costOf } from "../src/prices.mjs";
 import { parseClaude, parseCodex, readAll } from "../src/read.mjs";
+import { render } from "../src/report.mjs";
 import { send, spansFor } from "../src/send.mjs";
 
 const jl = (...rows) => rows.map((r) => JSON.stringify(r)).join("\n");
@@ -100,4 +101,11 @@ test("send uses the tracing plugins' ids, so a turn they already sent is updated
 test("bad options give a clear message", () => {
   assert.throws(() => parseArgs(["--tool", "vim"]), /--tool/);
   assert.throws(() => parseArgs(["--nope"]), /Unknown option/);
+});
+
+test("the summary line says 1 session, not 1 sessions", () => {
+  const calls = parseClaude(claude, "s1.jsonl");
+  assert.match(render(calls), /across 1 session, 4 model calls\n/);
+  assert.match(render(calls.slice(0, 1)), /across 1 session, 1 model call\n/);
+  assert.match(render([{ ...calls[0], cost: undefined }]), /\n1 call on a model without a known price, counted as \$0\./);
 });

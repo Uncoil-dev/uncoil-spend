@@ -9,7 +9,7 @@ npx uncoil-spend
 It reads the session logs already on your machine (`~/.claude/projects`, `~/.codex/sessions`). Nothing is uploaded, there is no account, and it has no dependencies.
 
 ```
-Spend (list price): $1.84 across 1 sessions, 2 model calls
+Spend (list price): $1.84 across 1 session, 2 model calls
 
 day         calls  tokens in  out   cost
 2026-12-10      2       361k   2k  $1.84
@@ -56,7 +56,7 @@ Costs use list prices per model, with cache reads at the cached price and cache 
 UNCOIL_API_KEY=uncoil_sk_live_... npx uncoil-spend --send --days 30
 ```
 
-This sends model, token counts, timing, session id and the repo folder name, so your history shows on the [Costs page](https://www.uncoil.dev/docs) split by repo and session. Prompts, answers and code are never sent. It uses the same ids as the [Claude Code](https://github.com/Uncoil-dev/skill/tree/main/claude-code/uncoil-tracing) and [Codex](https://github.com/Uncoil-dev/skill/tree/main/codex/uncoil) tracing plugins, so a turn the plugin already sent is updated, not counted twice.
+This sends model, token counts, timing, session id and the repo folder name, so your history shows on the [Costs page](https://www.uncoil.dev/docs/costs) split by repo and session. Prompts, answers and code are never sent. It uses the same ids as the [Claude Code](https://github.com/Uncoil-dev/skill/tree/main/claude-code/uncoil-tracing) and [Codex](https://github.com/Uncoil-dev/skill/tree/main/codex/uncoil) tracing plugins, so a turn the plugin already sent is updated, not counted twice.
 
 ## Test
 
