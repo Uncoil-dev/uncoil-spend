@@ -2,6 +2,7 @@ import { autopsy, groupBy, sessions } from "./analyze.mjs";
 
 export const usd = (n) => (n >= 100 ? `$${n.toFixed(0)}` : n >= 1 ? `$${n.toFixed(2)}` : `$${n.toFixed(3)}`);
 const tok = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
+const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const pad = (s, n, right) => (right ? String(s).padStart(n) : String(s).padEnd(n));
 
 export function table(rows, head) {
@@ -14,8 +15,8 @@ export function render(calls, { by = "day", top = 15, waste = true, color = fals
   if (!calls.length) return "No Claude Code or Codex sessions found for that period.";
   const total = calls.reduce((n, c) => n + (c.cost ?? 0), 0);
   const unpriced = calls.filter((c) => c.cost === undefined).length;
-  const out = [`Spend (list price): ${usd(total)} across ${new Set(calls.map((c) => c.sessionId)).size} sessions, ${calls.length} model calls`];
-  if (unpriced) out.push(`${unpriced} calls use a model without a known price and count as $0.`);
+  const out = [`Spend (list price): ${usd(total)} across ${count(new Set(calls.map((c) => c.sessionId)).size, "session")}, ${count(calls.length, "model call")}`];
+  if (unpriced) out.push(`${count(unpriced, "call")} on a model without a known price, counted as $0.`);
   const rows = groupBy(calls, by);
   const shown = by === "day" ? rows.slice(-top) : rows.slice(0, top);
   const name = (r) => (by === "session" ? `${r.tool}  ${r.key.split(":")[1].slice(0, 8)}  ${r.repo}` : r.key);
