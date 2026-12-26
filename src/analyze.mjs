@@ -1,4 +1,4 @@
-import { CACHE_WRITE_FACTOR, priceOf } from "./prices.mjs";
+import { cacheWriteCost, priceOf } from "./prices.mjs";
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
 export const BIG_CONTEXT = 150_000;
@@ -33,13 +33,13 @@ export function autopsy(calls) {
   const total = sum(calls, (c) => c.cost ?? 0);
   const findings = [];
 
-  // Cache rebuilds: the prompt cache expires after about five idle minutes, then the whole context is written again.
+  // Cache rebuilds: Claude's prompt cache expires after about five idle minutes, then the whole context is written again. OpenAI keeps its cache longer.
   const cold = [];
   mine.forEach((c, i) => {
     const gap = i ? c.at - mine[i - 1].at : 0;
-    const price = priceOf(c.model);
-    if (!price || gap <= CACHE_TTL_MS || c.cacheWrite < COLD_MIN_WRITE) return;
-    const wasted = (c.cacheWrite * (price[0] * CACHE_WRITE_FACTOR - price[2])) / 1e6;
+    const price = priceOf(c.model, contextOf(c), c.fast);
+    if (c.tool === "codex" || !price || gap <= CACHE_TTL_MS || c.cacheWrite < COLD_MIN_WRITE) return;
+    const wasted = cacheWriteCost(c.model, price[0], c) - (c.cacheWrite * price[2]) / 1e6;
     cold.push({ at: c.at, gapMin: Math.round(gap / 60000), tokens: c.cacheWrite, wasted });
   });
   if (cold.length) findings.push({ kind: "cold-cache", cost: sum(cold, (c) => c.wasted), count: cold.length, detail: cold, advice: "The prompt cache lapsed after idle time and the whole context was written again. Come back within 5 minutes, or start a fresh session instead of resuming a big one." });
@@ -57,7 +57,8 @@ export function autopsy(calls) {
   const turns = new Map();
   for (const c of calls) {
     const k = c.turnId ?? "(before first prompt)";
-    const t = turns.get(k) ?? { prompt: c.turn || "(no prompt)", cost: 0, calls: 0 };
+    const t = turns.get(k) ?? { prompt: c.turn || "(no prompt)", cost: 0, calls: 0, unpriced: 0 };
+    t.unpriced += c.cost === undefined ? 1 : 0;
     t.cost += c.cost ?? 0;
     t.calls += 1;
     turns.set(k, t);
